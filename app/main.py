@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from app.config import settings
 from app.db import db_is_connected, init_db
 from app.errors import register_error_handlers
-from app.routers import approvals, catalog, evidence, ops, visits
+from app.routers import agent, approvals, catalog, evidence, ops, visits
 
 
 @asynccontextmanager
@@ -26,7 +26,7 @@ def create_app() -> FastAPI:
         expose_headers=["X-Idempotent-Replay"],
     )
     register_error_handlers(app)
-    for module in (catalog, evidence, visits, approvals, ops):
+    for module in (catalog, evidence, visits, approvals, ops, agent):
         app.include_router(module.router)
 
     @app.get("/health")

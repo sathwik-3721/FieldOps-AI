@@ -66,6 +66,26 @@ class ApprovalDecision(StrictModel):
     note: str = Field(default="", max_length=1000)
 
 
+# ---------- Agent turns ----------
+
+AudioMime = Literal[
+    "audio/wav", "audio/x-wav", "audio/mp3", "audio/mpeg", "audio/aac", "audio/ogg", "audio/flac", "audio/webm"
+]
+
+
+class AgentTurnRequest(StrictModel):
+    """One technician turn: text and/or a push-to-talk clip, optionally a newly attached photo
+    (uploaded first via POST /api/photos) or a UI confirmation of the read-back."""
+
+    session_id: str = Field(min_length=8, max_length=64)
+    visit_id: str = Field(min_length=8, max_length=64)
+    message: str | None = Field(default=None, max_length=2000)
+    audio_base64: str | None = None
+    audio_mime_type: AudioMime | None = None
+    photo_id: str | None = Field(default=None, max_length=64)
+    confirm: bool = False
+
+
 # ---------- Offline sync ----------
 
 
