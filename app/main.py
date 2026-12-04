@@ -1,13 +1,17 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.db import db_is_connected, init_db
 from app.errors import register_error_handlers
 from app.routers import agent, approvals, catalog, evidence, ops, visits
+
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 
 @asynccontextmanager
@@ -38,6 +42,10 @@ def create_app() -> FastAPI:
             "gemini_mode": settings.gemini_mode,
         }
         return JSONResponse(body, status_code=200 if connected else 503)
+
+    # The built PWA (npm run build). Mounted last so /api and /health win; hash routing needs no fallback.
+    if FRONTEND_DIST.is_dir():
+        app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
 
     return app
 
