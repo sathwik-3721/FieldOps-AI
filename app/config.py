@@ -23,7 +23,8 @@ class Settings(BaseSettings):
 
     google_genai_use_vertexai: bool = True
     google_cloud_project: str = ""
-    google_cloud_location: str = "us-central1"
+    google_cloud_location: str = "global"
+    gemini_live_location: str = "us-central1"
 
     gemini_model: str = "gemini-3.5-flash"
     gemini_live_model: str = "gemini-live-2.5-flash-native-audio"
