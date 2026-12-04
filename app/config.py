@@ -30,6 +30,12 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173"
 
+    # USD per 1M tokens for the economics endpoint. Placeholder list rates: verify against
+    # current Vertex AI pricing for the pinned models before quoting numbers.
+    price_audio_in_per_m: float = 1.00
+    price_text_in_per_m: float = 0.30
+    price_output_per_m: float = 2.50
+
     @property
     def gemini_mode(self) -> str:
         return "vertex" if self.google_genai_use_vertexai else "api_key"
