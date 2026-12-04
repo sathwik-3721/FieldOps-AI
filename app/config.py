@@ -1,0 +1,42 @@
+"""Application settings, loaded from the repo-root .env.
+
+The .env is also exported into os.environ so that google-genai / ADK (which read
+GOOGLE_GENAI_USE_VERTEXAI, GOOGLE_CLOUD_PROJECT, ... directly from the environment)
+see the same configuration as FastAPI.
+"""
+
+from pathlib import Path
+
+from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = ROOT_DIR / ".env"
+
+load_dotenv(ENV_FILE, override=False)
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+
+    database_url: str = "postgresql+psycopg://fieldops:fieldops@localhost:5432/fieldops"
+
+    google_genai_use_vertexai: bool = True
+    google_cloud_project: str = ""
+    google_cloud_location: str = "us-central1"
+
+    gemini_model: str = "gemini-3.5-flash"
+    gemini_live_model: str = "gemini-live-2.5-flash-native-audio"
+
+    cors_origins: str = "http://localhost:5173"
+
+    @property
+    def gemini_mode(self) -> str:
+        return "vertex" if self.google_genai_use_vertexai else "api_key"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+settings = Settings()

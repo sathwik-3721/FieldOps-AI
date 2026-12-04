@@ -1,0 +1,40 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.config import settings
+from app.db import db_is_connected, init_db
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="FieldOps AI", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=["X-Idempotent-Replay"],
+    )
+
+    @app.get("/health")
+    def health() -> JSONResponse:
+        connected = db_is_connected()
+        body = {
+            "status": "ok" if connected else "degraded",
+            "db": "connected" if connected else "unavailable",
+            "gemini_mode": settings.gemini_mode,
+        }
+        return JSONResponse(body, status_code=200 if connected else 503)
+
+    return app
+
+
+app = create_app()
