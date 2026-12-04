@@ -1,26 +1,41 @@
 import { useEffect, useState } from "react";
+import SupervisorView from "./SupervisorView";
+import TechnicianView from "./TechnicianView";
+import { USERS } from "./lib/api";
+import type { Role } from "./lib/types";
 
-type Health = { status: string; db: string; gemini_mode: string };
+const roleFromHash = (): Role => (location.hash === "#/supervisor" ? "supervisor" : "technician");
 
-// Phase 0 placeholder: proves the frontend can reach the backend.
 export default function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [role, setRole] = useState<Role>(roleFromHash);
 
   useEffect(() => {
-    fetch("/health")
-      .then((r) => r.json())
-      .then(setHealth)
-      .catch((e) => setError(String(e)));
+    const onHash = () => setRole(roleFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-900 text-slate-100 p-6">
-      <h1 className="text-2xl font-semibold">FieldOps AI</h1>
-      <p className="mt-2 text-slate-400">Scaffold: technician and supervisor views arrive in Phase 3.</p>
-      <pre className="mt-6 rounded bg-slate-800 p-4 text-sm">
-        {error ?? (health ? JSON.stringify(health, null, 2) : "Checking backend…")}
-      </pre>
-    </main>
+    <div className="min-h-dvh">
+      <header className="sticky top-0 z-10 bg-ink text-white">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
+          <h1 className="font-sign text-2xl font-bold">FieldOps</h1>
+          <nav className="flex rounded-lg bg-white/10 p-1 text-sm" aria-label="Switch view">
+            {(["technician", "supervisor"] as const).map((r) => (
+              <a
+                key={r}
+                href={r === "supervisor" ? "#/supervisor" : "#/"}
+                aria-current={role === r ? "page" : undefined}
+                className={`rounded-md px-3 py-1.5 font-bold ${role === r ? "bg-tag text-ink" : "text-white/80"}`}
+              >
+                {USERS[r].name}
+                <span className="hidden font-normal sm:inline"> ({r === "technician" ? "Technician" : "Supervisor"})</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+      {role === "technician" ? <TechnicianView /> : <SupervisorView />}
+    </div>
   );
 }
