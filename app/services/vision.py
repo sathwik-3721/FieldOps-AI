@@ -25,10 +25,12 @@ PROMPT = """You verify field-maintenance evidence. A technician made this spoken
 - Fault: {fault}
 - Part requested: {part}
 
-Look ONLY at the photo. Decide whether it visibly supports the report:
-- MATCH: the photo clearly shows this asset/part with damage consistent with the fault.
-- MISMATCH: the photo clearly shows a different part/asset or a contradicting condition.
-- INCONCLUSIVE: blurry, dark, unrelated, or not enough detail to judge.
+Look ONLY at the photo. Many faults (noise, heat, vibration) cannot be seen, so judge only what a
+photo can show: is it the reported part/asset, and is anything visible consistent with the report?
+- MATCH: the photo shows the reported part or asset (or the part requested for it), and nothing visible
+  contradicts the report. Visible wear, scoring, rust or damage strengthens a MATCH but is not required.
+- MISMATCH: the photo clearly shows a different kind of part/asset, or a condition that contradicts the report.
+- INCONCLUSIVE: blurry, dark, too close/far, or the subject cannot be identified.
 Rate severity of any visible damage (LOW/MEDIUM/HIGH/CRITICAL), give confidence 0-1,
 and describe what is visible in one factual sentence. Never guess beyond the image."""
 
