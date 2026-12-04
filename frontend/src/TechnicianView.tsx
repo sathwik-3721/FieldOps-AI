@@ -4,6 +4,7 @@ import { Recorder } from "./lib/audio";
 import { compressPhoto } from "./lib/photo";
 import type { AgentState, AgentTurn, PartStatus, ToolEvent, VisitStatus } from "./lib/types";
 import { usePoll } from "./lib/usePoll";
+import { useLiveVoice } from "./lib/useLiveVoice";
 import { Field, StatusStamp, Tag, Verdict } from "./components/Tag";
 
 type Line =
@@ -20,14 +21,15 @@ const STEP: Record<string, string> = {
   get_visit_status: "Checked status",
 };
 
+function stepLabel(name: string, result: unknown): string {
+  const r = result as { blocked?: boolean } | string | undefined;
+  const blocked = typeof r === "string" ? r.includes("'blocked': True") : r?.blocked;
+  if (name === "submit_visit" && blocked) return "Held until you confirm";
+  return STEP[name] ?? name;
+}
+
 function steps(events: ToolEvent[]): string[] {
-  return events
-    .filter((e) => e.type === "result")
-    .map((e) => {
-      const r = e.result as { blocked?: boolean } | undefined;
-      if (e.name === "submit_visit" && r?.blocked) return "Held until you confirm";
-      return STEP[e.name] ?? e.name;
-    });
+  return events.filter((e) => e.type === "result").map((e) => stepLabel(e.name, e.result));
 }
 
 export default function TechnicianView() {
@@ -43,11 +45,42 @@ export default function TechnicianView() {
   const [error, setError] = useState<string | null>(null);
 
   const recorder = useRef(new Recorder());
+  const pendingSteps = useRef<string[]>([]);
+  const agentLine = useRef<string | null>(null); // id of the agent line being spoken right now
+
+  const voice = useLiveVoice({
+    onTranscript(role, text, final) {
+      if (role === "user") {
+        agentLine.current = null;
+        push({ id: newId(), who: "tech", text });
+        return;
+      }
+      const id = agentLine.current;
+      if (!id) {
+        const lineId = newId();
+        agentLine.current = final ? null : lineId;
+        const taken = pendingSteps.current;
+        pendingSteps.current = [];
+        push({ id: lineId, who: "agent", text: text.trim(), steps: taken });
+        return;
+      }
+      setLines((xs) =>
+        xs.map((l) => (l.id === id && l.who === "agent" ? { ...l, text: final ? text.trim() : l.text + text } : l)),
+      );
+      if (final) agentLine.current = null;
+    },
+    onTool(name, result) {
+      pendingSteps.current.push(stepLabel(name, result));
+    },
+    onState: setState,
+    onError: setError,
+  });
+  const live = voice.status !== "off";
   const fileInput = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
   const submitted = state?.visit_result ?? null;
-  const live = usePoll<VisitStatus>(
+  const visitPoll = usePoll<VisitStatus>(
     submitted ? () => api<VisitStatus>("technician", `/api/visits/${visitId}`) : null,
   );
 
@@ -59,6 +92,11 @@ export default function TechnicianView() {
 
   async function send(turn: { message?: string; audio?: string; seconds?: number; confirm?: boolean }) {
     setError(null);
+    if (live) {
+      push({ id: newId(), who: "tech", text: turn.message ?? "Confirmed" });
+      voice.send(turn.confirm ? { type: "confirm" } : { type: "text", text: turn.message });
+      return;
+    }
     push({
       id: newId(),
       who: "tech",
@@ -125,7 +163,12 @@ export default function TechnicianView() {
         body: { visit_id: visitId, image_base64: c.base64, mime_type: "image/jpeg" },
         idempotencyKey: newId(),
       });
-      setPhoto({ id: r.photo_id, url: c.dataUrl });
+      if (live) {
+        push({ id: newId(), who: "tech", photoUrl: c.dataUrl });
+        voice.send({ type: "photo", photo_id: r.photo_id });
+      } else {
+        setPhoto({ id: r.photo_id, url: c.dataUrl });
+      }
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Couldn't attach that photo. Try another one.");
     } finally {
@@ -134,6 +177,7 @@ export default function TechnicianView() {
   }
 
   function newVisit() {
+    voice.stop();
     recorder.current.cancel();
     setVisitId(newId());
     setSessionId(newId());
@@ -144,7 +188,7 @@ export default function TechnicianView() {
     setRecording(false);
   }
 
-  const liveStatus = (live.data?.part_requests?.[0]?.status ?? submitted?.part_request?.status) as
+  const liveStatus = (visitPoll.data?.part_requests?.[0]?.status ?? submitted?.part_request?.status) as
     | PartStatus
     | undefined;
 
@@ -164,8 +208,9 @@ export default function TechnicianView() {
           <div className="mt-8 space-y-3">
             <h2 className="font-sign text-3xl font-bold leading-tight">What's wrong, and where?</h2>
             <p className="max-w-prose text-ink-soft">
-              Hold the blue bar and say the site, the machine, the fault and any parts you need. Add a photo
-              of the fault if you can. Nothing is saved until you confirm.
+              Say the site, the machine, the fault and any parts you need. Hold the blue bar for each message,
+              or switch on hands-free and just talk. Add a photo of the fault if you can. Nothing is saved
+              until you confirm.
             </p>
             <p className="max-w-prose rounded border border-concrete-deep bg-white/50 p-3 text-ink-soft">
               “Plant A, conveyor motor, the bearing is noisy and running hot. I need two bearings.”
@@ -267,8 +312,8 @@ export default function TechnicianView() {
                 {submitted.part_request?.escalation_reason && (
                   <Field label="Why review">{submitted.part_request.escalation_reason}</Field>
                 )}
-                {live.data?.part_requests?.[0]?.decision_note && (
-                  <Field label="Supervisor note">{live.data.part_requests[0].decision_note}</Field>
+                {visitPoll.data?.part_requests?.[0]?.decision_note && (
+                  <Field label="Supervisor note">{visitPoll.data.part_requests[0].decision_note}</Field>
                 )}
                 <Field label="Audit ref">{submitted.audit_ref}</Field>
               </dl>
@@ -319,6 +364,25 @@ export default function TechnicianView() {
               </button>
             </form>
           )}
+          <div className="flex justify-center" role="group" aria-label="Voice mode">
+            <div className="flex rounded-lg border-2 border-ink p-0.5 text-sm font-bold">
+              <button
+                onClick={() => voice.stop()}
+                aria-pressed={!live}
+                className={`rounded-md px-3 py-1 ${!live ? "bg-ink text-white" : ""}`}
+              >
+                Hold to talk
+              </button>
+              <button
+                onClick={() => !live && voice.start(sessionId, visitId)}
+                disabled={!!submitted || busy === "thinking" || recording}
+                aria-pressed={live}
+                className={`rounded-md px-3 py-1 disabled:opacity-40 ${live ? "bg-ink text-white" : ""}`}
+              >
+                Hands-free
+              </button>
+            </div>
+          </div>
           <div className="flex items-stretch gap-2">
             <input
               ref={fileInput}
@@ -339,6 +403,16 @@ export default function TechnicianView() {
             >
               {busy === "photo" ? "…" : "Photo"}
             </button>
+            {live ? (
+              <button
+                onClick={() => voice.stop()}
+                className={`h-16 flex-1 rounded-lg font-sign text-2xl font-bold text-white ${
+                  voice.status === "on" ? "recording bg-stop" : "bg-ink-soft"
+                }`}
+              >
+                {voice.status === "on" ? "Listening. Tap to stop" : "Connecting…"}
+              </button>
+            ) : (
             <button
               onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture(e.pointerId);
@@ -363,6 +437,7 @@ export default function TechnicianView() {
             >
               {recording ? "Listening. Release to send" : busy === "thinking" ? "Checking…" : "Hold to talk"}
             </button>
+            )}
             <button
               onClick={() => setTyping((t) => !t)}
               aria-pressed={typing}

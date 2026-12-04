@@ -62,6 +62,8 @@ class GeminiVisionClient:
                     response_mime_type="application/json",
                     response_schema=VisionVerdict,
                     temperature=0.0,
+                    thinking_config=types.ThinkingConfig(thinking_level=settings.vision_thinking_level),
+                    media_resolution=settings.vision_media_resolution,
                 ),
             )
         except Exception as exc:

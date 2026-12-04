@@ -28,6 +28,9 @@ class Settings(BaseSettings):
 
     gemini_model: str = "gemini-3.5-flash"
     gemini_live_model: str = "gemini-live-2.5-flash-native-audio"
+    # Photo verification is a narrow judgement; LOW thinking keeps verdicts and cuts latency ~3x.
+    vision_thinking_level: str = "LOW"
+    vision_media_resolution: str = "MEDIA_RESOLUTION_MEDIUM"
 
     cors_origins: str = "http://localhost:5173"
 
