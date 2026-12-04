@@ -22,6 +22,8 @@ from app.schemas import PartLine, VerifyFaultRequest, VisitSubmission
 from app.services import catalog, queries, vision, visits
 from app.services.sync import VISITS_ENDPOINT
 
+from . import live
+
 State = MutableMapping[str, Any]
 
 # State keys
@@ -209,12 +211,14 @@ def get_visit_status_impl(state: State) -> dict:
 async def resolve_site_and_asset(site: str, asset: str, tool_context: ToolContext) -> dict:
     """Resolve the spoken site (e.g. "Plant A") and asset (e.g. "conveyor motor" or code "CM-101")
     to database ids. Returns matched=true with ids, or matched=false with candidates to ask about."""
+    live.sync(tool_context)
     return await asyncio.to_thread(resolve_site_and_asset_impl, tool_context.state, site, asset)
 
 
 async def check_inventory(part_name: str, quantity: int, tool_context: ToolContext) -> dict:
     """Check stock for a spare part. Returns available_qty, in_stock and approval_required.
     Use the singular part name, e.g. "bearing", and the exact quantity the technician said."""
+    live.sync(tool_context)
     return await asyncio.to_thread(check_inventory_impl, tool_context.state, part_name, quantity)
 
 
@@ -224,6 +228,7 @@ async def verify_attached_photo(
     """Cross-check the attached fault photo against what the technician said. Returns
     voice_visual_match (MATCH/MISMATCH/INCONCLUSIVE), severity, confidence and escalate_approval.
     Pass an empty string for spoken_part if no part was requested."""
+    live.sync(tool_context)
     return await asyncio.to_thread(
         verify_attached_photo_impl, tool_context.state, spoken_asset, spoken_fault, spoken_part
     )
@@ -233,17 +238,20 @@ async def propose_visit(fault_summary: str, work_performed: str, tool_context: T
     """Prepare the visit for confirmation once site/asset are resolved (and part stock checked,
     photo verified if attached). Returns the exact details to read back to the technician.
     Nothing is saved until the technician confirms in their NEXT message."""
-    return propose_visit_impl(tool_context.state, tool_context.invocation_id, fault_summary, work_performed)
+    epoch = live.sync(tool_context)
+    return propose_visit_impl(tool_context.state, epoch, fault_summary, work_performed)
 
 
 async def submit_visit(tool_context: ToolContext) -> dict:
     """Save the confirmed visit: creates the work order and part request. Call ONLY after the
     technician explicitly confirmed the read-back in a new message. Takes no arguments."""
+    live.sync(tool_context)
     return await asyncio.to_thread(submit_visit_impl, tool_context.state)
 
 
 async def get_visit_status(tool_context: ToolContext) -> dict:
     """Get the current status of this visit's work order and part request (e.g. after approval)."""
+    live.sync(tool_context)
     return await asyncio.to_thread(get_visit_status_impl, tool_context.state)
 
 
