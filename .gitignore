@@ -221,3 +221,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- FieldOps AI ---
+# Claude Code project instructions (kept local)
+CLAUDE.md
+# Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+# Local artifacts
+*.db
+
+
+# Plan fils
+plan.md
+plan-v2.md
