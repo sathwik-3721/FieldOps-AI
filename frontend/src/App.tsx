@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import SupervisorView from "./SupervisorView";
 import TechnicianView from "./TechnicianView";
 import { USERS } from "./lib/api";
+import { startSyncWorker } from "./offline/syncWorker";
 import type { Role } from "./lib/types";
 
 const roleFromHash = (): Role => (location.hash === "#/supervisor" ? "supervisor" : "technician");
 
 export default function App() {
   const [role, setRole] = useState<Role>(roleFromHash);
+
+  useEffect(startSyncWorker, []);
 
   useEffect(() => {
     const onHash = () => setRole(roleFromHash());

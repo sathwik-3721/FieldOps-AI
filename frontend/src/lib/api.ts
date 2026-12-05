@@ -1,3 +1,4 @@
+import { isOnline } from "../offline/net";
 import type { Role } from "./types";
 
 /** Demo identities, matching the seeded users table. */
@@ -30,6 +31,9 @@ export async function api<T>(
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   if (opts.idempotencyKey) headers["Idempotency-Key"] = opts.idempotencyKey;
 
+  if (!isOnline()) {
+    throw new ApiError(0, "offline", "You're offline. This will work again when you have signal.");
+  }
   let res: Response;
   try {
     res = await fetch(path, {

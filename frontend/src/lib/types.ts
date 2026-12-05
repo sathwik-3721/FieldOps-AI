@@ -126,3 +126,18 @@ export interface Economics {
   estimated_labor_value_saved_usd: number;
   assumptions: { model: string; note: string };
 }
+
+export type SyncOutcome = "created" | "replayed" | "conflict" | "invalid" | "error";
+
+export interface SyncItemResult {
+  idempotency_key: string;
+  visit_id: string;
+  outcome: SyncOutcome;
+  status_code: number;
+  body: Record<string, unknown>;
+}
+
+export interface SyncBatchResponse {
+  results: SyncItemResult[];
+  summary: Partial<Record<SyncOutcome, number>>;
+}
