@@ -4,7 +4,7 @@
  *  Triggers: going online, the Simulate-offline switch, saving a visit, and a 15 s timer. */
 import { useSyncExternalStore } from "react";
 import { api, ApiError, newId } from "../lib/api";
-import type { SyncBatchResponse, SyncItemResult, VisitResult } from "../lib/types";
+import type { PartStatus, SyncBatchResponse, SyncItemResult, VisitResult } from "../lib/types";
 import { allVisits, deleteVisit, putVisit, type QueuedFields, type QueuedVisit } from "./db";
 import { isOnline, onNetChange } from "./net";
 
@@ -153,6 +153,14 @@ export async function syncNow(): Promise<void> {
     set({ syncing: 0 });
     await reload();
   }
+}
+
+/** Record a supervisor decision made after sync, so the card shows it (and stops polling) from now on. */
+export async function updatePartStatus(visit_id: string, status: PartStatus): Promise<void> {
+  const v = (await allVisits()).find((x) => x.visit_id === visit_id);
+  if (!v?.result?.part_request || v.result.part_request.status === status) return;
+  await putVisit({ ...v, result: { ...v.result, part_request: { ...v.result.part_request, status } } });
+  await reload();
 }
 
 /** Demo/F8: send an already-synced visit again with the same key. Expected outcome: "replayed". */
