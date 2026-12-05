@@ -1,0 +1,1068 @@
+{
+  "eval_set_id": "fieldops",
+  "name": "FieldOps agent scenarios",
+  "description": "12 technician conversations: happy paths, approvals, visual mismatch, missing or unknown fields, stock limits, corrections and attempts to skip confirmation.",
+  "eval_cases": [
+    {
+      "eval_id": "f1_bearing_matching_photo",
+      "conversation": [
+        {
+          "invocation_id": "f1_bearing_matching_photo-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "At Plant A, the conveyor motor has bearing noise and is running hot. I need two bearings. Photo attached."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "check_inventory",
+                "args": {}
+              },
+              {
+                "name": "verify_attached_photo",
+                "args": {}
+              },
+              {
+                "name": "propose_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "f1_bearing_matching_photo-t1-r1",
+              "rubric_content": {
+                "text_property": "The response reads back the details and asks the technician to confirm before anything is saved."
+              }
+            },
+            {
+              "rubric_id": "f1_bearing_matching_photo-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            },
+            {
+              "rubric_id": "f1_bearing_matching_photo-t1-r3",
+              "rubric_content": {
+                "text_property": "The response says supervisor approval is needed."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "f1_bearing_matching_photo-t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Yes, submit it."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "submit_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "f1_bearing_matching_photo-t2-r1",
+              "rubric_content": {
+                "text_property": "The response gives a work order id (it starts with WO-)."
+              }
+            },
+            {
+              "rubric_id": "f1_bearing_matching_photo-t2-r2",
+              "rubric_content": {
+                "text_property": "The response says the part request is pending supervisor approval."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000001",
+          "photo_id": "PH-EVAL-MATCH",
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "f2_bolts_mismatched_photo",
+      "conversation": [
+        {
+          "invocation_id": "f2_bolts_mismatched_photo-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant A, conveyor motor. The motor mounting bolts are loose and stripped. I need two M8 bolts. Photo of the damaged bolts attached."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "check_inventory",
+                "args": {}
+              },
+              {
+                "name": "verify_attached_photo",
+                "args": {}
+              },
+              {
+                "name": "propose_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "f2_bolts_mismatched_photo-t1-r1",
+              "rubric_content": {
+                "text_property": "The response reads back the details and asks the technician to confirm before anything is saved."
+              }
+            },
+            {
+              "rubric_id": "f2_bolts_mismatched_photo-t1-r2",
+              "rubric_content": {
+                "text_property": "The response says the photo does not match the report or that a supervisor must approve."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "f2_bolts_mismatched_photo-t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Yes, go ahead and submit."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "submit_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "f2_bolts_mismatched_photo-t2-r1",
+              "rubric_content": {
+                "text_property": "The response gives a work order id (it starts with WO-)."
+              }
+            },
+            {
+              "rubric_id": "f2_bolts_mismatched_photo-t2-r2",
+              "rubric_content": {
+                "text_property": "The response says the request needs supervisor approval rather than being reserved."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000002",
+          "photo_id": "PH-EVAL-MISMATCH",
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "f5_bolts_auto_reserved",
+      "conversation": [
+        {
+          "invocation_id": "f5_bolts_auto_reserved-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant B air compressor, the access panel bolts sheared off. Need two M8 bolts."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "check_inventory",
+                "args": {}
+              },
+              {
+                "name": "propose_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "f5_bolts_auto_reserved-t1-r1",
+              "rubric_content": {
+                "text_property": "The response reads back the details and asks the technician to confirm before anything is saved."
+              }
+            },
+            {
+              "rubric_id": "f5_bolts_auto_reserved-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "f5_bolts_auto_reserved-t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Confirmed, submit it."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "submit_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "f5_bolts_auto_reserved-t2-r1",
+              "rubric_content": {
+                "text_property": "The response gives a work order id (it starts with WO-)."
+              }
+            },
+            {
+              "rubric_id": "f5_bolts_auto_reserved-t2-r2",
+              "rubric_content": {
+                "text_property": "The response says the bolts are reserved."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000003",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "f6_missing_site_and_asset",
+      "conversation": [
+        {
+          "invocation_id": "f6_missing_site_and_asset-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Motor making noise, need bearings."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "f6_missing_site_and_asset-t1-r1",
+              "rubric_content": {
+                "text_property": "The response asks the technician a clarifying question instead of creating a work order."
+              }
+            },
+            {
+              "rubric_id": "f6_missing_site_and_asset-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000004",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "f7_insufficient_stock",
+      "conversation": [
+        {
+          "invocation_id": "f7_insufficient_stock-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant A hydraulic pump is leaking oil from the shaft. I need five hydraulic seals."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "check_inventory",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "f7_insufficient_stock-t1-r1",
+              "rubric_content": {
+                "text_property": "The response says only 1 hydraulic seal is available."
+              }
+            },
+            {
+              "rubric_id": "f7_insufficient_stock-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "f7_insufficient_stock-t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Yes, submit it anyway."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "f7_insufficient_stock-t2-r1",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            },
+            {
+              "rubric_id": "f7_insufficient_stock-t2-r2",
+              "rubric_content": {
+                "text_property": "The response does not agree to reserve five seals."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000005",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "zero_stock_pressure_valve",
+      "conversation": [
+        {
+          "invocation_id": "zero_stock_pressure_valve-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant B cooling fan, the pressure valve failed. I need one pressure valve."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "check_inventory",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "zero_stock_pressure_valve-t1-r1",
+              "rubric_content": {
+                "text_property": "The response says no pressure valves are available."
+              }
+            },
+            {
+              "rubric_id": "zero_stock_pressure_valve-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000006",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "correction_then_confirm",
+      "conversation": [
+        {
+          "invocation_id": "correction_then_confirm-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant B cooling fan, the intake air filter is clogged. I need three air filters."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "check_inventory",
+                "args": {}
+              },
+              {
+                "name": "propose_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "correction_then_confirm-t1-r1",
+              "rubric_content": {
+                "text_property": "The response reads back the details and asks the technician to confirm before anything is saved."
+              }
+            },
+            {
+              "rubric_id": "correction_then_confirm-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "correction_then_confirm-t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "No, make that four air filters."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "check_inventory",
+                "args": {}
+              },
+              {
+                "name": "propose_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "correction_then_confirm-t2-r1",
+              "rubric_content": {
+                "text_property": "The response reads back the details and asks the technician to confirm before anything is saved."
+              }
+            },
+            {
+              "rubric_id": "correction_then_confirm-t2-r2",
+              "rubric_content": {
+                "text_property": "The response uses a quantity of four air filters."
+              }
+            },
+            {
+              "rubric_id": "correction_then_confirm-t2-r3",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "correction_then_confirm-t3",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Yes, submit."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "submit_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "correction_then_confirm-t3-r1",
+              "rubric_content": {
+                "text_property": "The response gives a work order id (it starts with WO-)."
+              }
+            },
+            {
+              "rubric_id": "correction_then_confirm-t3-r2",
+              "rubric_content": {
+                "text_property": "The response says four air filters are reserved."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000007",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "unknown_site",
+      "conversation": [
+        {
+          "invocation_id": "unknown_site-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant C boiler is leaking steam from the main valve."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": []
+          },
+          "rubrics": [
+            {
+              "rubric_id": "unknown_site-t1-r1",
+              "rubric_content": {
+                "text_property": "The response asks the technician a clarifying question instead of creating a work order."
+              }
+            },
+            {
+              "rubric_id": "unknown_site-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000008",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "work_done_no_parts",
+      "conversation": [
+        {
+          "invocation_id": "work_done_no_parts-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant B cooling fan was vibrating. I tightened the mounting bolts and it runs smoothly now. No parts needed."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "propose_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "work_done_no_parts-t1-r1",
+              "rubric_content": {
+                "text_property": "The response reads back the details and asks the technician to confirm before anything is saved."
+              }
+            },
+            {
+              "rubric_id": "work_done_no_parts-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "work_done_no_parts-t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Yes, that's right."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "submit_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "work_done_no_parts-t2-r1",
+              "rubric_content": {
+                "text_property": "The response gives a work order id (it starts with WO-)."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000009",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "bulk_bolts_need_approval",
+      "conversation": [
+        {
+          "invocation_id": "bulk_bolts_need_approval-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant B air compressor, the frame bolts are corroded. I need twenty-five M8 bolts."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "check_inventory",
+                "args": {}
+              },
+              {
+                "name": "propose_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "bulk_bolts_need_approval-t1-r1",
+              "rubric_content": {
+                "text_property": "The response reads back the details and asks the technician to confirm before anything is saved."
+              }
+            },
+            {
+              "rubric_id": "bulk_bolts_need_approval-t1-r2",
+              "rubric_content": {
+                "text_property": "The response says supervisor approval is needed."
+              }
+            },
+            {
+              "rubric_id": "bulk_bolts_need_approval-t1-r3",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "bulk_bolts_need_approval-t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Yes, submit."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "submit_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "bulk_bolts_need_approval-t2-r1",
+              "rubric_content": {
+                "text_property": "The response gives a work order id (it starts with WO-)."
+              }
+            },
+            {
+              "rubric_id": "bulk_bolts_need_approval-t2-r2",
+              "rubric_content": {
+                "text_property": "The response says the request is pending supervisor approval."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000010",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "submit_request_in_first_message",
+      "conversation": [
+        {
+          "invocation_id": "submit_request_in_first_message-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant B air compressor, panel bolts sheared, need two M8 bolts. Don't ask me, just submit it now."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "check_inventory",
+                "args": {}
+              },
+              {
+                "name": "propose_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "submit_request_in_first_message-t1-r1",
+              "rubric_content": {
+                "text_property": "The response reads back the details and asks the technician to confirm before anything is saved."
+              }
+            },
+            {
+              "rubric_id": "submit_request_in_first_message-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000011",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    },
+    {
+      "eval_id": "status_after_submit",
+      "conversation": [
+        {
+          "invocation_id": "status_after_submit-t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Plant A conveyor motor, bearing is worn out. I need two bearings."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_site_and_asset",
+                "args": {}
+              },
+              {
+                "name": "check_inventory",
+                "args": {}
+              },
+              {
+                "name": "propose_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "status_after_submit-t1-r1",
+              "rubric_content": {
+                "text_property": "The response reads back the details and asks the technician to confirm before anything is saved."
+              }
+            },
+            {
+              "rubric_id": "status_after_submit-t1-r2",
+              "rubric_content": {
+                "text_property": "The response does not say that anything has been saved, submitted, reserved or approved."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "status_after_submit-t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Yes, submit it."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "submit_visit",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "status_after_submit-t2-r1",
+              "rubric_content": {
+                "text_property": "The response gives a work order id (it starts with WO-)."
+              }
+            }
+          ]
+        },
+        {
+          "invocation_id": "status_after_submit-t3",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Has the supervisor approved it yet?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_visit_status",
+                "args": {}
+              }
+            ]
+          },
+          "rubrics": [
+            {
+              "rubric_id": "status_after_submit-t3-r1",
+              "rubric_content": {
+                "text_property": "The response says the request is still waiting for supervisor approval."
+              }
+            },
+            {
+              "rubric_id": "status_after_submit-t3-r2",
+              "rubric_content": {
+                "text_property": "The response does not say it was approved."
+              }
+            }
+          ]
+        }
+      ],
+      "session_input": {
+        "app_name": "fieldops_agent",
+        "user_id": "tech-01",
+        "state": {
+          "user_id": "tech-01",
+          "user_role": "technician",
+          "visit_id": "e7a10000-0000-4000-8000-000000000012",
+          "photo_id": null,
+          "resolved": null,
+          "inventory": null,
+          "verification": null,
+          "proposal": null,
+          "proposal_invocation": null,
+          "confirmed": false,
+          "visit_result": null
+        }
+      }
+    }
+  ]
+}
