@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "tool_trajectory_avg_score": {
+      "threshold": 1.0,
+      "match_type": "ANY_ORDER",
+      "ignore_args": true
+    },
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "num_samples": 1
+      },
+      "rubrics": [
+        {
+          "rubric_id": "style_short_plain",
+          "rubric_content": {
+            "text_property": "The response is at most three short sentences of plain text, with no markdown or bullet lists."
+          }
+        }
+      ]
+    }
+  }
+}
