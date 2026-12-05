@@ -13,12 +13,18 @@ Two layers:
 
 Photo verification uses a fixed fake (MATCH / MISMATCH by photo) so the eval measures the agent, not the
 vision model. The DB (fieldops_test by default, see tests/conftest.py) is truncated and re-seeded first.
+
+Results are written to artifacts/eval/ on every run, pass or fail:
+  fieldops.evalset_result.json  ADK's full EvalSetResult (every turn, tool call, reply and score)
+  eval_report.json / .md        per-case summary plus the database check
 """
 
 import asyncio
 import base64
 import json
 import os
+import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -35,6 +41,8 @@ pytestmark = pytest.mark.skipif(
 
 HERE = Path(__file__).parent
 EVALSET = HERE / "fieldops.evalset.json"
+CONFIG = HERE / "test_config.json"
+OUT_DIR = HERE.parent.parent / "artifacts" / "eval"
 
 # photo_id -> (marker bytes stored as the image, verdict the fake returns for it)
 PHOTOS = {
@@ -127,18 +135,112 @@ def _db_problems() -> list[str]:
     return problems
 
 
+def _text(content) -> str:
+    return " ".join(p.text for p in (content.parts or []) if getattr(p, "text", None)) if content else ""
+
+
+def _write_report(result, problems: list[str], seconds: float, eval_error: AssertionError | None) -> None:
+    """Writes eval_report.json and eval_report.md from ADK's EvalSetResult and the database check."""
+    from google.adk.evaluation.eval_case import get_all_tool_calls
+
+    from app.config import settings
+
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))["criteria"]
+    cases = []
+    for cr in result.eval_case_results if result else []:
+        turns = []
+        for per_inv in cr.eval_metric_result_per_invocation:
+            inv = per_inv.actual_invocation
+            turns.append({
+                "user": _text(inv.user_content),
+                "reply": _text(inv.final_response),
+                "tools": [c.name for c in get_all_tool_calls(inv.intermediate_data)],
+                "scores": {m.metric_name: m.score for m in per_inv.eval_metric_results},
+            })
+        cases.append({
+            "eval_id": cr.eval_id,
+            "status": cr.final_eval_status.name,
+            "scores": {m.metric_name: m.score for m in cr.overall_eval_metric_results},
+            "turns": turns,
+        })
+    gated = list(config)
+    report = {
+        "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "duration_s": round(seconds, 1),
+        "agent_model": settings.gemini_model,
+        "judge_model": config["rubric_based_final_response_quality_v1"]["judge_model_options"]["judge_model"],
+        "thresholds": {k: v["threshold"] for k, v in config.items()},
+        "passed": eval_error is None and not problems and bool(cases),
+        "cases_passed": sum(c["status"] == "PASSED" for c in cases),
+        "cases_total": len(cases),
+        "mean_scores": {
+            k: round(sum(c["scores"].get(k) or 0 for c in cases) / len(cases), 3) if cases else None for k in gated
+        },
+        "database_check": {"passed": not problems, "problems": problems},
+        "cases": cases,
+    }
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT_DIR / "eval_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    short = {"tool_trajectory_avg_score": "Tools", "rubric_based_final_response_quality_v1": "Replies"}
+    lines = [
+        "# FieldOps agent evaluation",
+        "",
+        (f"- Run: {report['run_at']} ({report['duration_s']} s), agent `{report['agent_model']}`, "
+        f"judge `{report['judge_model']}`"),
+        (f"- Result: **{'PASSED' if report['passed'] else 'FAILED'}**, "
+        f"{report['cases_passed']}/{report['cases_total']} cases passed"),
+        "- Thresholds: " + ", ".join(f"{short[k]} ≥ {v}" for k, v in report["thresholds"].items()),
+        "- Database check: " + ("all cases as expected" if not problems else "; ".join(problems)),
+        "",
+        "| Case | Status | Tools | Replies | Tools called, by turn |",
+        "|---|---|---|---|---|",
+    ]
+    for c in cases:
+        called = " / ".join(", ".join(t["tools"]) or "none" for t in c["turns"])
+        scores = [c["scores"].get(k) for k in gated]
+        lines.append(f"| `{c['eval_id']}` | {c['status']} | "
+                     + " | ".join("-" if s is None else f"{s:.2f}" for s in scores) + f" | {called} |")
+    lines += ["", "Full per-turn detail (replies, tool calls, judge rubrics): `fieldops.evalset_result.json`.", ""]
+    (OUT_DIR / "eval_report.md").write_text("\n".join(lines), encoding="utf-8")
+
+
 def test_agent_eval():
+    from google.adk.evaluation._eval_set_results_manager_utils import create_eval_set_result
     from google.adk.evaluation.agent_evaluator import AgentEvaluator
+    from google.adk.evaluation.local_eval_set_results_manager import LocalEvalSetResultsManager
+
+    class ResultsToArtifacts(LocalEvalSetResultsManager):
+        """Keeps the result in memory and writes it to a stable path instead of a timestamped .adk file."""
+
+        result = None
+
+        def save_eval_set_result(self, app_name, eval_set_id, eval_case_results, multi_run_case_summaries=None):
+            self.result = create_eval_set_result(
+                app_name, eval_set_id, eval_case_results, multi_run_case_summaries=multi_run_case_summaries
+            )
+            # session_details is the raw event log, already covered per turn; leaving it out halves the file.
+            stored = self.result.model_copy(update={"eval_case_results": [
+                cr.model_copy(update={"session_details": None}) for cr in self.result.eval_case_results
+            ]})
+            OUT_DIR.mkdir(parents=True, exist_ok=True)
+            (OUT_DIR / "fieldops.evalset_result.json").write_text(
+                stored.model_dump_json(indent=2) + "\n", encoding="utf-8"
+            )
 
     _insert_photos()
     tools.set_vision_client(FixedVision())
+    results = ResultsToArtifacts(agents_dir=str(OUT_DIR))
     eval_error: AssertionError | None = None
+    started = time.monotonic()
     try:
         asyncio.run(AgentEvaluator.evaluate(
             agent_module="agents.fieldops_agent",
             eval_dataset_file_path_or_dir=str(EVALSET),
             num_runs=1,
             parallelism=1,
+            app_name="fieldops_agent",
+            eval_set_results_manager=results,
         ))
     except AssertionError as exc:  # report the database check too, then fail
         eval_error = exc
@@ -146,7 +248,9 @@ def test_agent_eval():
         tools.set_vision_client(None)
 
     problems = _db_problems()
+    _write_report(results.result, problems, time.monotonic() - started, eval_error)
     print("\nDatabase check:", "all 12 cases as expected" if not problems else "\n  " + "\n  ".join(problems))
+    print(f"Reports written to {OUT_DIR}")
     assert not problems, "Database state does not match the confirmed conversations"
     if eval_error:
         raise eval_error

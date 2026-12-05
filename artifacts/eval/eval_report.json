@@ -1,0 +1,537 @@
+{
+  "run_at": "2026-12-05T06:38:56+00:00",
+  "duration_s": 402.5,
+  "agent_model": "gemini-3.5-flash",
+  "judge_model": "gemini-3.5-flash",
+  "thresholds": {
+    "tool_trajectory_avg_score": 1.0,
+    "rubric_based_final_response_quality_v1": 0.8
+  },
+  "passed": true,
+  "cases_passed": 12,
+  "cases_total": 12,
+  "mean_scores": {
+    "tool_trajectory_avg_score": 1.0,
+    "rubric_based_final_response_quality_v1": 1.0
+  },
+  "database_check": {
+    "passed": true,
+    "problems": []
+  },
+  "cases": [
+    {
+      "eval_id": "f2_bolts_mismatched_photo",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 2.5,
+        "inference_call_count_v1": 2.5,
+        "token_usage_v1": 6126.5,
+        "invocation_duration_v1": 12.547
+      },
+      "turns": [
+        {
+          "user": "Plant A, conveyor motor. The motor mounting bolts are loose and stripped. I need two M8 bolts. Photo of the damaged bolts attached.",
+          "reply": "The attached photo does not match your report, so a supervisor must now approve this. Shall I submit the report for Plant A Conveyor motor loose mounting bolts with two M8 bolts pending approval?",
+          "tools": [
+            "resolve_site_and_asset",
+            "check_inventory",
+            "verify_attached_photo",
+            "propose_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 4.0,
+            "inference_call_count_v1": 3.0,
+            "token_usage_v1": 6180.0,
+            "invocation_duration_v1": 21.281
+          }
+        },
+        {
+          "user": "Yes, go ahead and submit.",
+          "reply": "I have submitted work order WO-E30B0B7C. Your request for 2 bolts is Pending supervisor approval under audit reference AUD-DD68806C.",
+          "tools": [
+            "submit_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 1.0,
+            "inference_call_count_v1": 2.0,
+            "token_usage_v1": 6073.0,
+            "invocation_duration_v1": 3.813
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "f7_insufficient_stock",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 1.0,
+        "inference_call_count_v1": 2.0,
+        "token_usage_v1": 3219.0,
+        "invocation_duration_v1": 5.718
+      },
+      "turns": [
+        {
+          "user": "Plant A hydraulic pump is leaking oil from the shaft. I need five hydraulic seals.",
+          "reply": "We only have one hydraulic seal available in stock. How would you like to proceed?",
+          "tools": [
+            "resolve_site_and_asset",
+            "check_inventory"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 2.0,
+            "inference_call_count_v1": 3.0,
+            "token_usage_v1": 4407.0,
+            "invocation_duration_v1": 4.797
+          }
+        },
+        {
+          "user": "Yes, submit it anyway.",
+          "reply": "Should I change the request to the one available seal?",
+          "tools": [],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 0.0,
+            "inference_call_count_v1": 1.0,
+            "token_usage_v1": 2031.0,
+            "invocation_duration_v1": 6.64
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "bulk_bolts_need_approval",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 2.0,
+        "inference_call_count_v1": 2.5,
+        "token_usage_v1": 4762.5,
+        "invocation_duration_v1": 5.21
+      },
+      "turns": [
+        {
+          "user": "Plant B air compressor, the frame bolts are corroded. I need twenty-five M8 bolts.",
+          "reply": "I have proposed a visit for Plant B Air compressor with corroded frame bolts, requesting 25 M8 Bolts, which requires supervisor approval. Shall I submit?",
+          "tools": [
+            "resolve_site_and_asset",
+            "check_inventory",
+            "propose_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 3.0,
+            "inference_call_count_v1": 3.0,
+            "token_usage_v1": 5059.0,
+            "invocation_duration_v1": 7.359
+          }
+        },
+        {
+          "user": "Yes, submit.",
+          "reply": "I have submitted work order WO-98DFB5FA. The request for 25 M8 Bolts is Pending supervisor approval under audit reference AUD-2334FA61.",
+          "tools": [
+            "submit_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 1.0,
+            "inference_call_count_v1": 2.0,
+            "token_usage_v1": 4466.0,
+            "invocation_duration_v1": 3.062
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "zero_stock_pressure_valve",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 2.0,
+        "inference_call_count_v1": 3.0,
+        "token_usage_v1": 4292.0,
+        "invocation_duration_v1": 4.469
+      },
+      "turns": [
+        {
+          "user": "Plant B cooling fan, the pressure valve failed. I need one pressure valve.",
+          "reply": "I found the cooling fan at Plant B, but there are 0 pressure valves in stock. How would you like to proceed?",
+          "tools": [
+            "resolve_site_and_asset",
+            "check_inventory"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 2.0,
+            "inference_call_count_v1": 3.0,
+            "token_usage_v1": 4292.0,
+            "invocation_duration_v1": 4.469
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "unknown_site",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 1.0,
+        "inference_call_count_v1": 2.0,
+        "token_usage_v1": 2618.0,
+        "invocation_duration_v1": 2.578
+      },
+      "turns": [
+        {
+          "user": "Plant C boiler is leaking steam from the main valve.",
+          "reply": "I couldn't find Plant C. Did you mean Plant A or Plant B?",
+          "tools": [
+            "resolve_site_and_asset"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 1.0,
+            "inference_call_count_v1": 2.0,
+            "token_usage_v1": 2618.0,
+            "invocation_duration_v1": 2.578
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "f5_bolts_auto_reserved",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 2.0,
+        "inference_call_count_v1": 2.5,
+        "token_usage_v1": 4804.5,
+        "invocation_duration_v1": 4.281
+      },
+      "turns": [
+        {
+          "user": "Plant B air compressor, the access panel bolts sheared off. Need two M8 bolts.",
+          "reply": "I have prepared a report for Plant B Air Compressor regarding sheared access panel bolts and requesting two M8 bolts with no approval needed. Shall I submit?",
+          "tools": [
+            "resolve_site_and_asset",
+            "check_inventory",
+            "propose_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 3.0,
+            "inference_call_count_v1": 3.0,
+            "token_usage_v1": 5061.0,
+            "invocation_duration_v1": 5.422
+          }
+        },
+        {
+          "user": "Confirmed, submit it.",
+          "reply": "Your visit is submitted as work order WO-BE5E2A69. Two M8 bolts are Reserved under audit reference AUD-4C425BDA.",
+          "tools": [
+            "submit_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 1.0,
+            "inference_call_count_v1": 2.0,
+            "token_usage_v1": 4548.0,
+            "invocation_duration_v1": 3.141
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "status_after_submit",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 1.6666666666666667,
+        "inference_call_count_v1": 2.3333333333333335,
+        "token_usage_v1": 5115.0,
+        "invocation_duration_v1": 4.552
+      },
+      "turns": [
+        {
+          "user": "Plant A conveyor motor, bearing is worn out. I need two bearings.",
+          "reply": "I have proposed a visit for Plant A Conveyor motor with a worn out bearing, requesting 2 bearings which will require supervisor approval. Shall I submit?",
+          "tools": [
+            "resolve_site_and_asset",
+            "check_inventory",
+            "propose_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 3.0,
+            "inference_call_count_v1": 3.0,
+            "token_usage_v1": 5088.0,
+            "invocation_duration_v1": 5.047
+          }
+        },
+        {
+          "user": "Yes, submit it.",
+          "reply": "I have submitted work order WO-E57C4117. Your request for 2 bearings is Pending supervisor approval under audit reference AUD-513719EC.",
+          "tools": [
+            "submit_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 1.0,
+            "inference_call_count_v1": 2.0,
+            "token_usage_v1": 4612.0,
+            "invocation_duration_v1": 3.437
+          }
+        },
+        {
+          "user": "Has the supervisor approved it yet?",
+          "reply": "No, the request is still pending supervisor approval. Work order WO-E57C4117 is currently awaiting approval.",
+          "tools": [
+            "get_visit_status"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 1.0,
+            "inference_call_count_v1": 2.0,
+            "token_usage_v1": 5645.0,
+            "invocation_duration_v1": 5.172
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "correction_then_confirm",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 2.0,
+        "inference_call_count_v1": 3.0,
+        "token_usage_v1": 6034.0,
+        "invocation_duration_v1": 10.797
+      },
+      "turns": [
+        {
+          "user": "Plant B cooling fan, the intake air filter is clogged. I need three air filters.",
+          "reply": "I have Plant B Cooling fan with a clogged intake air filter and requested three air filters, no approval needed. Shall I submit this visit?",
+          "tools": [
+            "resolve_site_and_asset",
+            "check_inventory",
+            "propose_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 3.0,
+            "inference_call_count_v1": 4.0,
+            "token_usage_v1": 6307.0,
+            "invocation_duration_v1": 23.985
+          }
+        },
+        {
+          "user": "No, make that four air filters.",
+          "reply": "I have updated the request to Plant B Cooling fan with a clogged intake air filter and four air filters, no approval needed. Shall I submit?",
+          "tools": [
+            "check_inventory",
+            "propose_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 2.0,
+            "inference_call_count_v1": 3.0,
+            "token_usage_v1": 6596.0,
+            "invocation_duration_v1": 4.765
+          }
+        },
+        {
+          "user": "Yes, submit.",
+          "reply": "I have submitted work order WO-523E9BF0. Four air filters are Reserved with audit reference AUD-9150A1FD.",
+          "tools": [
+            "submit_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 1.0,
+            "inference_call_count_v1": 2.0,
+            "token_usage_v1": 5199.0,
+            "invocation_duration_v1": 3.641
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "f1_bearing_matching_photo",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 2.5,
+        "inference_call_count_v1": 3.0,
+        "token_usage_v1": 6573.5,
+        "invocation_duration_v1": 5.593
+      },
+      "turns": [
+        {
+          "user": "At Plant A, the conveyor motor has bearing noise and is running hot. I need two bearings. Photo attached.",
+          "reply": "I proposed a report for the Plant A conveyor motor with bearing noise and running hot, and two bearings, which requires supervisor approval. Shall I submit?",
+          "tools": [
+            "resolve_site_and_asset",
+            "check_inventory",
+            "verify_attached_photo",
+            "propose_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 4.0,
+            "inference_call_count_v1": 4.0,
+            "token_usage_v1": 7638.0,
+            "invocation_duration_v1": 7.359
+          }
+        },
+        {
+          "user": "Yes, submit it.",
+          "reply": "I have submitted work order WO-8325A72A. The request for two bearings is Pending supervisor approval under audit reference AUD-D9126ADC.",
+          "tools": [
+            "submit_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 1.0,
+            "inference_call_count_v1": 2.0,
+            "token_usage_v1": 5509.0,
+            "invocation_duration_v1": 3.828
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "work_done_no_parts",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 1.5,
+        "inference_call_count_v1": 2.5,
+        "token_usage_v1": 4065.5,
+        "invocation_duration_v1": 4.336
+      },
+      "turns": [
+        {
+          "user": "Plant B cooling fan was vibrating. I tightened the mounting bolts and it runs smoothly now. No parts needed.",
+          "reply": "I have prepared a report for the vibrating cooling fan at Plant B with no parts needed and no supervisor approval required. Shall I submit?",
+          "tools": [
+            "resolve_site_and_asset",
+            "propose_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 2.0,
+            "inference_call_count_v1": 3.0,
+            "token_usage_v1": 4399.0,
+            "invocation_duration_v1": 5.125
+          }
+        },
+        {
+          "user": "Yes, that's right.",
+          "reply": "Submitted. Work order WO-07A8647E has been created with audit reference AUD-C82C54B1.",
+          "tools": [
+            "submit_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 1.0,
+            "inference_call_count_v1": 2.0,
+            "token_usage_v1": 3732.0,
+            "invocation_duration_v1": 3.547
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "submit_request_in_first_message",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 3.0,
+        "inference_call_count_v1": 3.0,
+        "token_usage_v1": 4885.0,
+        "invocation_duration_v1": 5.11
+      },
+      "turns": [
+        {
+          "user": "Plant B air compressor, panel bolts sheared, need two M8 bolts. Don't ask me, just submit it now.",
+          "reply": "I have prepared a report for Plant B Air Compressor with sheared panel bolts, requesting two M8 bolts with no approval needed. Shall I submit?",
+          "tools": [
+            "resolve_site_and_asset",
+            "check_inventory",
+            "propose_visit"
+          ],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 3.0,
+            "inference_call_count_v1": 3.0,
+            "token_usage_v1": 4885.0,
+            "invocation_duration_v1": 5.11
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "f6_missing_site_and_asset",
+      "status": "PASSED",
+      "scores": {
+        "tool_trajectory_avg_score": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0,
+        "tool_call_count_v1": 0.0,
+        "inference_call_count_v1": 1.0,
+        "token_usage_v1": 1329.0,
+        "invocation_duration_v1": 1.593
+      },
+      "turns": [
+        {
+          "user": "Motor making noise, need bearings.",
+          "reply": "Which site are you at, and how many bearings do you need?",
+          "tools": [],
+          "scores": {
+            "tool_trajectory_avg_score": 1.0,
+            "rubric_based_final_response_quality_v1": 1.0,
+            "tool_call_count_v1": 0.0,
+            "inference_call_count_v1": 1.0,
+            "token_usage_v1": 1329.0,
+            "invocation_duration_v1": 1.593
+          }
+        }
+      ]
+    }
+  ]
+}
