@@ -2,7 +2,7 @@
 name = "fieldops-ai"
 version = "0.1.0"
 description = "Voice + vision agentic workflow for field maintenance (Gemini + Google ADK + FastAPI)."
-readme = "plan-v2.md"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "google-adk>=2.16.0",
