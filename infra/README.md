@@ -21,7 +21,7 @@ Run the scripts from the repo root in Git Bash, macOS or Linux. Both default to 
 
 ## 1. Create the database (Neon)
 
-1. Create a Neon project in an AWS US East region, the closest to `us-central1`.
+1. Create a free Neon project at [neon.tech](https://neon.tech) and pick a US East region, the closest to `us-central1`. Neon lists its regions by the cloud it runs on (for example "AWS US East 2"), but it hosts the database for you: you don't need an AWS account.
 2. Copy the **direct** connection string, not the pooled `-pooler` host. With one Cloud Run instance, pooling adds nothing, and psycopg's prepared statements can conflict with PgBouncer.
 3. Change the scheme to the SQLAlchemy driver form and keep `sslmode=require`:
    ```
