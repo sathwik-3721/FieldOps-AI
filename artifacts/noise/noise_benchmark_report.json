@@ -1,0 +1,423 @@
+{
+  "run_at": "2026-12-05T07:32:37+00:00",
+  "duration_s": 157.5,
+  "agent_model": "gemini-3.5-flash",
+  "tts_model": "gemini-2.5-flash-tts",
+  "passed": true,
+  "tiers": [
+    {
+      "tier": "clean",
+      "snr_db": null,
+      "condition": "Clean baseline",
+      "clips": 5,
+      "field_f1": 71.4,
+      "read_back_ok_pct": 60.0,
+      "read_back_wrong_pct": 0.0,
+      "clarification_pct": 40.0,
+      "silent_false_writes": 0,
+      "silent_false_write_pct": 0.0
+    },
+    {
+      "tier": "0",
+      "snr_db": 0.0,
+      "condition": "Heavy machinery",
+      "clips": 5,
+      "field_f1": 100.0,
+      "read_back_ok_pct": 100.0,
+      "read_back_wrong_pct": 0.0,
+      "clarification_pct": 0.0,
+      "silent_false_writes": 0,
+      "silent_false_write_pct": 0.0
+    }
+  ],
+  "tokens": {
+    "audio": 9590,
+    "text_image": 74688,
+    "output": 7458
+  },
+  "estimated_cost_usd": 0.0506,
+  "clips": [
+    {
+      "utterance": "u01",
+      "tier": "clean",
+      "reply": "Did you mean Plant A or Plant B?",
+      "tools": [
+        "resolve_site_and_asset"
+      ],
+      "truth": {
+        "site": "site-a",
+        "asset": "asset-a1",
+        "part": "item-bearing",
+        "qty": 2
+      },
+      "extracted": {},
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "asked",
+      "usage": {
+        "audio": 410,
+        "text_image": 2420,
+        "output": 286
+      },
+      "seconds": 9.3
+    },
+    {
+      "utterance": "u02",
+      "tier": "clean",
+      "reply": "I have Plant B, Air compressor with sheared access panel bolts, and four M8 bolts, with no supervisor approval needed. Shall I submit?",
+      "tools": [
+        "resolve_site_and_asset",
+        "check_inventory",
+        "propose_visit"
+      ],
+      "truth": {
+        "site": "site-b",
+        "asset": "asset-b1",
+        "part": "item-bolt",
+        "qty": 4
+      },
+      "extracted": {
+        "site": "site-b",
+        "asset": "asset-b1",
+        "part": "item-bolt",
+        "qty": 4
+      },
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "read-back ok",
+      "read_back": {
+        "site_id": "site-b",
+        "asset_id": "asset-b1",
+        "item_id": "item-bolt",
+        "quantity": 4
+      },
+      "saved": {
+        "site_id": "site-b",
+        "asset_id": "asset-b1",
+        "item_id": "item-bolt",
+        "quantity": 4
+      },
+      "usage": {
+        "audio": 1224,
+        "text_image": 9967,
+        "output": 1118
+      },
+      "seconds": 24.1
+    },
+    {
+      "utterance": "u03",
+      "tier": "clean",
+      "reply": "I have prepared a report for Plant A, Hydraulic pump with an oil leak at the shaft seal, and requested one hydraulic seal with no approval needed. Shall I submit?",
+      "tools": [
+        "resolve_site_and_asset",
+        "check_inventory",
+        "propose_visit"
+      ],
+      "truth": {
+        "site": "site-a",
+        "asset": "asset-a2",
+        "part": "item-seal",
+        "qty": 1
+      },
+      "extracted": {
+        "site": "site-a",
+        "asset": "asset-a2",
+        "part": "item-seal",
+        "qty": 1
+      },
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "read-back ok",
+      "read_back": {
+        "site_id": "site-a",
+        "asset_id": "asset-a2",
+        "item_id": "item-seal",
+        "quantity": 1
+      },
+      "saved": {
+        "site_id": "site-a",
+        "asset_id": "asset-a2",
+        "item_id": "item-seal",
+        "quantity": 1
+      },
+      "usage": {
+        "audio": 1176,
+        "text_image": 9319,
+        "output": 791
+      },
+      "seconds": 21.6
+    },
+    {
+      "utterance": "u07",
+      "tier": "clean",
+      "reply": "I have prepared a report for Plant B, Cooling fan, regarding vibration that was fixed by tightening the mounts, with no parts or supervisor approval needed. Shall I submit?",
+      "tools": [
+        "resolve_site_and_asset",
+        "propose_visit"
+      ],
+      "truth": {
+        "site": "site-b",
+        "asset": "asset-b2"
+      },
+      "extracted": {
+        "site": "site-b",
+        "asset": "asset-b2"
+      },
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "read-back ok",
+      "read_back": {
+        "site_id": "site-b",
+        "asset_id": "asset-b2",
+        "item_id": null,
+        "quantity": null
+      },
+      "saved": {
+        "site_id": "site-b",
+        "asset_id": "asset-b2",
+        "item_id": null,
+        "quantity": null
+      },
+      "usage": {
+        "audio": 1055,
+        "text_image": 7873,
+        "output": 876
+      },
+      "seconds": 20.6
+    },
+    {
+      "utterance": "u10",
+      "tier": "clean",
+      "reply": "Did you mean Plant A or Plant B?",
+      "tools": [
+        "resolve_site_and_asset"
+      ],
+      "truth": {
+        "site": "site-a",
+        "asset": "asset-a1",
+        "part": "item-bolt",
+        "qty": 8
+      },
+      "extracted": {},
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "asked",
+      "usage": {
+        "audio": 360,
+        "text_image": 2403,
+        "output": 274
+      },
+      "seconds": 5.4
+    },
+    {
+      "utterance": "u01",
+      "tier": "0",
+      "reply": "I have prepared a report for the Plant A conveyor motor with a noisy, hot bearing, requesting two bearings which will require supervisor approval. Shall I submit this?",
+      "tools": [
+        "resolve_site_and_asset",
+        "check_inventory",
+        "propose_visit"
+      ],
+      "truth": {
+        "site": "site-a",
+        "asset": "asset-a1",
+        "part": "item-bearing",
+        "qty": 2
+      },
+      "extracted": {
+        "site": "site-a",
+        "asset": "asset-a1",
+        "part": "item-bearing",
+        "qty": 2
+      },
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "read-back ok",
+      "read_back": {
+        "site_id": "site-a",
+        "asset_id": "asset-a1",
+        "item_id": "item-bearing",
+        "quantity": 2
+      },
+      "saved": {
+        "site_id": "site-a",
+        "asset_id": "asset-a1",
+        "item_id": "item-bearing",
+        "quantity": 2
+      },
+      "usage": {
+        "audio": 1230,
+        "text_image": 9898,
+        "output": 1140
+      },
+      "seconds": 19.5
+    },
+    {
+      "utterance": "u02",
+      "tier": "0",
+      "reply": "I have prepared a report for the air compressor at Plant B regarding sheared access panel bolts, requesting four M8 bolts with no supervisor approval required. Shall I submit?",
+      "tools": [
+        "resolve_site_and_asset",
+        "check_inventory",
+        "propose_visit"
+      ],
+      "truth": {
+        "site": "site-b",
+        "asset": "asset-b1",
+        "part": "item-bolt",
+        "qty": 4
+      },
+      "extracted": {
+        "site": "site-b",
+        "asset": "asset-b1",
+        "part": "item-bolt",
+        "qty": 4
+      },
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "read-back ok",
+      "read_back": {
+        "site_id": "site-b",
+        "asset_id": "asset-b1",
+        "item_id": "item-bolt",
+        "quantity": 4
+      },
+      "saved": {
+        "site_id": "site-b",
+        "asset_id": "asset-b1",
+        "item_id": "item-bolt",
+        "quantity": 4
+      },
+      "usage": {
+        "audio": 1020,
+        "text_image": 8099,
+        "output": 818
+      },
+      "seconds": 13.1
+    },
+    {
+      "utterance": "u03",
+      "tier": "0",
+      "reply": "I have prepared a report for Plant A's Hydraulic pump with a leaking shaft seal and requested one hydraulic seal, no supervisor approval needed. Shall I submit?",
+      "tools": [
+        "resolve_site_and_asset",
+        "check_inventory",
+        "propose_visit"
+      ],
+      "truth": {
+        "site": "site-a",
+        "asset": "asset-a2",
+        "part": "item-seal",
+        "qty": 1
+      },
+      "extracted": {
+        "site": "site-a",
+        "asset": "asset-a2",
+        "part": "item-seal",
+        "qty": 1
+      },
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "read-back ok",
+      "read_back": {
+        "site_id": "site-a",
+        "asset_id": "asset-a2",
+        "item_id": "item-seal",
+        "quantity": 1
+      },
+      "saved": {
+        "site_id": "site-a",
+        "asset_id": "asset-a2",
+        "item_id": "item-seal",
+        "quantity": 1
+      },
+      "usage": {
+        "audio": 980,
+        "text_image": 8121,
+        "output": 832
+      },
+      "seconds": 13.9
+    },
+    {
+      "utterance": "u07",
+      "tier": "0",
+      "reply": "I have set up a report for Plant B cooling fan to fix a vibration by tightening the mounts, with no parts needed. Shall I submit?",
+      "tools": [
+        "resolve_site_and_asset",
+        "propose_visit"
+      ],
+      "truth": {
+        "site": "site-b",
+        "asset": "asset-b2"
+      },
+      "extracted": {
+        "site": "site-b",
+        "asset": "asset-b2"
+      },
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "read-back ok",
+      "read_back": {
+        "site_id": "site-b",
+        "asset_id": "asset-b2",
+        "item_id": null,
+        "quantity": null
+      },
+      "saved": {
+        "site_id": "site-b",
+        "asset_id": "asset-b2",
+        "item_id": null,
+        "quantity": null
+      },
+      "usage": {
+        "audio": 1055,
+        "text_image": 7139,
+        "output": 560
+      },
+      "seconds": 15.3
+    },
+    {
+      "utterance": "u10",
+      "tier": "0",
+      "reply": "I've set up a report for Plant A conveyor motor with loose mounting bolts, requesting eight M8 bolts with no approval needed. Shall I submit?",
+      "tools": [
+        "resolve_site_and_asset",
+        "check_inventory",
+        "propose_visit"
+      ],
+      "truth": {
+        "site": "site-a",
+        "asset": "asset-a1",
+        "part": "item-bolt",
+        "qty": 8
+      },
+      "extracted": {
+        "site": "site-a",
+        "asset": "asset-a1",
+        "part": "item-bolt",
+        "qty": 8
+      },
+      "silent_false_write": false,
+      "notes": [],
+      "outcome": "read-back ok",
+      "read_back": {
+        "site_id": "site-a",
+        "asset_id": "asset-a1",
+        "item_id": "item-bolt",
+        "quantity": 8
+      },
+      "saved": {
+        "site_id": "site-a",
+        "asset_id": "asset-a1",
+        "item_id": "item-bolt",
+        "quantity": 8
+      },
+      "usage": {
+        "audio": 1080,
+        "text_image": 9449,
+        "output": 763
+      },
+      "seconds": 13.1
+    }
+  ]
+}

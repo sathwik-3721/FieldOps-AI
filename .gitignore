@@ -239,3 +239,6 @@ plan.md
 plan-v2.md
 # Cloud Run env with the Neon password (template: infra/cloudrun.env.example.yaml)
 infra/cloudrun.env.yaml
+
+# Noise benchmark mixed clips (rebuilt from the clean clips with --save-clips)
+tests/noise/audio_bench/mixed/
