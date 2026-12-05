@@ -1,0 +1,26 @@
+# Files NOT uploaded by `gcloud run deploy --source .`. Without this file gcloud would derive the
+# list from .gitignore; it is explicit here so the .env and the Cloud Run env file never leave the machine.
+.gcloudignore
+.git
+.gitignore
+.venv
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/*.pyc
+**/node_modules
+frontend/dist
+frontend/tsconfig.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+agents/**/.env
+infra/cloudrun.env.yaml
+
+docs
+tests
+artifacts
+plan.md
+plan-v2.md
+CLAUDE.md
