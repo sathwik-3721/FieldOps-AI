@@ -242,3 +242,6 @@ infra/cloudrun.env.yaml
 
 # Noise benchmark mixed clips (rebuilt from the clean clips with --save-clips)
 tests/noise/audio_bench/mixed/
+
+# Local planning notes and generated PDFs (never commit)
+docs/
