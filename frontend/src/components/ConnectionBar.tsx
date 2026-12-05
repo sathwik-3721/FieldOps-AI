@@ -1,3 +1,7 @@
+import { RefreshCw, Wifi, WifiOff } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { setSimulatedOffline, useNet } from "../offline/net";
 import { useQueue } from "../offline/syncWorker";
 
@@ -7,33 +11,30 @@ export function ConnectionBar() {
   const { visits, syncing } = useQueue();
   const waiting = visits.filter((v) => v.status === "queued").length;
 
-  const [label, cls] =
+  const pill =
     syncing > 0
-      ? [`Sending ${syncing}`, "bg-act text-white"]
+      ? { label: `Sending ${syncing}`, cls: "bg-act", Icon: RefreshCw, spin: true }
       : online
-        ? ["Online", "bg-go text-white"]
-        : [waiting > 0 ? `Offline, ${waiting} saved` : "Offline", "bg-stop text-white"];
+        ? { label: "Online", cls: "bg-go", Icon: Wifi, spin: false }
+        : { label: waiting > 0 ? `Offline, ${waiting} saved` : "Offline", cls: "bg-stop", Icon: WifiOff, spin: false };
 
   return (
     <div className="flex items-center justify-between gap-3 px-4 pb-1 text-sm">
-      <span role="status" className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-bold ${cls}`}>
-        <span aria-hidden className="h-2 w-2 rounded-full bg-current" />
-        {label}
-      </span>
-      <label className="flex cursor-pointer items-center gap-2 text-ink-soft">
-        Simulate offline
-        <input
-          type="checkbox"
-          role="switch"
+      <Badge role="status" className={`rounded-full px-2.5 py-0.5 text-sm font-bold text-white ${pill.cls}`}>
+        <pill.Icon aria-hidden className={pill.spin ? "animate-spin motion-reduce:animate-none" : ""} />
+        {pill.label}
+      </Badge>
+      <div className="flex items-center gap-2">
+        <Label htmlFor="simulate-offline" className="font-normal text-ink-soft">
+          Simulate offline
+        </Label>
+        <Switch
+          id="simulate-offline"
           checked={simulated}
-          onChange={(e) => setSimulatedOffline(e.target.checked)}
-          className="peer sr-only"
+          onCheckedChange={setSimulatedOffline}
+          className="data-[state=checked]:bg-stop"
         />
-        <span
-          aria-hidden
-          className="relative h-6 w-11 rounded-full bg-concrete-deep transition-colors peer-checked:bg-stop peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-act after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"
-        />
-      </label>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ClipboardCheck, HardHat } from "lucide-react";
 import SupervisorView from "./SupervisorView";
 import TechnicianView from "./TechnicianView";
 import { USERS } from "./lib/api";
@@ -29,8 +30,9 @@ export default function App() {
                 key={r}
                 href={r === "supervisor" ? "#/supervisor" : "#/"}
                 aria-current={role === r ? "page" : undefined}
-                className={`rounded-md px-3 py-1.5 font-bold ${role === r ? "bg-tag text-ink" : "text-white/80"}`}
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 font-bold ${role === r ? "bg-tag text-ink" : "text-white/80"}`}
               >
+                {r === "technician" ? <HardHat aria-hidden className="size-4" /> : <ClipboardCheck aria-hidden className="size-4" />}
                 {USERS[r].name}
                 <span className="hidden font-normal sm:inline"> ({r === "technician" ? "Technician" : "Supervisor"})</span>
               </a>

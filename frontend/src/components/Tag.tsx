@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { CircleCheck, CircleHelp, CircleX, type LucideIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import type { Match, PartStatus } from "../lib/types";
 
 /** The inspection tag: shared by the technician read-back and the supervisor queue. */
@@ -51,18 +53,19 @@ export function StatusStamp({ status }: { status: PartStatus }) {
   );
 }
 
-const VERDICT: Record<Match, { text: string; cls: string }> = {
-  MATCH: { text: "Photo matches the report", cls: "bg-go text-white" },
-  MISMATCH: { text: "Photo doesn't match the report", cls: "bg-stop text-white" },
-  INCONCLUSIVE: { text: "Photo is unclear", cls: "bg-ink-soft text-white" },
+const VERDICT: Record<Match, { text: string; cls: string; Icon: LucideIcon }> = {
+  MATCH: { text: "Photo matches the report", cls: "bg-go text-white", Icon: CircleCheck },
+  MISMATCH: { text: "Photo doesn't match the report", cls: "bg-stop text-white", Icon: CircleX },
+  INCONCLUSIVE: { text: "Photo is unclear", cls: "bg-ink-soft text-white", Icon: CircleHelp },
 };
 
 export function Verdict({ match, confidence }: { match: Match; confidence?: number }) {
   const v = VERDICT[match];
   return (
-    <span className={`inline-flex items-center gap-2 rounded px-2 py-0.5 text-sm font-bold ${v.cls}`}>
+    <Badge className={`rounded px-2 py-0.5 text-sm font-bold ${v.cls}`}>
+      <v.Icon aria-hidden />
       {v.text}
       {confidence !== undefined && <span className="tabular font-normal opacity-85">{Math.round(confidence * 100)}%</span>}
-    </span>
+    </Badge>
   );
 }
