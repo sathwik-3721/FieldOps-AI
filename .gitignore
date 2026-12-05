@@ -237,3 +237,5 @@ frontend/dist/
 # Plan fils
 plan.md
 plan-v2.md
+# Cloud Run env with the Neon password (template: infra/cloudrun.env.example.yaml)
+infra/cloudrun.env.yaml
