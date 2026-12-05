@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 // Dev server proxies API calls to FastAPI on :8000.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  resolve: { alias: { "@": "/src" } },
   server: {
     port: 5173,
     proxy: {

@@ -1,14 +1,22 @@
 import { useRef, useState } from "react";
+import { Ban, Check, CircleAlert, ClipboardList, History, Inbox, ReceiptText } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { api, ApiError, newId } from "./lib/api";
 import type { AuditEntry, Economics, QueueItem, WorkOrder } from "./lib/types";
 import { usePoll } from "./lib/usePoll";
 import { Field, Tag, Verdict } from "./components/Tag";
 
 const WO_STATUS: Record<string, { text: string; cls: string }> = {
-  OPEN: { text: "Open", cls: "text-ink-soft" },
-  AWAITING_APPROVAL: { text: "Awaiting approval", cls: "text-ink font-bold" },
-  PARTS_RESERVED: { text: "Parts reserved", cls: "text-go font-bold" },
-  REJECTED: { text: "Rejected", cls: "text-stop font-bold" },
+  OPEN: { text: "Open", cls: "border-ink-soft/50 text-ink-soft" },
+  AWAITING_APPROVAL: { text: "Awaiting approval", cls: "border-ink text-ink" },
+  PARTS_RESERVED: { text: "Parts reserved", cls: "border-go bg-go text-white" },
+  REJECTED: { text: "Rejected", cls: "border-stop bg-stop text-white" },
 };
 
 const ACTION: Record<string, string> = {
@@ -40,14 +48,16 @@ export default function SupervisorView() {
     <div className="mx-auto max-w-6xl px-4 py-6">
       <div className="mb-6 flex items-end justify-between gap-4">
         <h2 className="font-sign text-3xl font-bold">Part requests</h2>
-        <button onClick={() => setCostsOpen(true)} className="rounded border-2 border-ink px-3 py-1.5 font-bold">
+        <Button variant="outline" onClick={() => setCostsOpen(true)} className="border-2 border-ink bg-transparent font-bold">
+          <ReceiptText aria-hidden />
           AI usage and cost
-        </button>
+        </Button>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,27rem)_1fr]">
         <section aria-labelledby="queue-h">
-          <h3 id="queue-h" className="mb-3 text-ink-soft">
+          <h3 id="queue-h" className="mb-3 flex items-center gap-2 text-ink-soft">
+            <Inbox aria-hidden className="size-4" />
             {queue.data === undefined
               ? "Loading…"
               : queue.data.length === 0
@@ -66,10 +76,11 @@ export default function SupervisorView() {
 
         <div className="space-y-8">
           <section aria-labelledby="wo-h">
-            <h3 id="wo-h" className="mb-2 font-sign text-xl font-bold">
+            <h3 id="wo-h" className="mb-2 flex items-center gap-2 font-sign text-xl font-bold">
+              <ClipboardList aria-hidden className="size-5" />
               Work orders
             </h3>
-            <div className="overflow-x-auto rounded border border-concrete-deep bg-white/60">
+            <Card className="gap-0 overflow-x-auto rounded border-concrete-deep bg-white/60 py-0 shadow-none">
               <table className="w-full text-left text-sm">
                 <thead className="text-ink-soft">
                   <tr className="border-b border-concrete-deep">
@@ -96,7 +107,11 @@ export default function SupervisorView() {
                           <div className="text-ink-soft">{wo.site.site_name}</div>
                         </td>
                         <td className="tabular px-3 py-2">{pr ? `${pr.quantity} × ${pr.item_name}` : "None"}</td>
-                        <td className={`px-3 py-2 ${s.cls}`}>{s.text}</td>
+                        <td className="px-3 py-2">
+                          <Badge variant="outline" className={`font-bold ${s.cls}`}>
+                            {s.text}
+                          </Badge>
+                        </td>
                       </tr>
                     );
                   })}
@@ -109,11 +124,12 @@ export default function SupervisorView() {
                   )}
                 </tbody>
               </table>
-            </div>
+            </Card>
           </section>
 
           <section aria-labelledby="audit-h">
-            <h3 id="audit-h" className="mb-2 font-sign text-xl font-bold">
+            <h3 id="audit-h" className="mb-2 flex items-center gap-2 font-sign text-xl font-bold">
+              <History aria-hidden className="size-5" />
               Activity
             </h3>
             <ol className="text-sm">
@@ -135,7 +151,9 @@ export default function SupervisorView() {
         </div>
       </div>
 
-      {costsOpen && <CostsDrawer onClose={() => setCostsOpen(false)} />}
+      <Sheet open={costsOpen} onOpenChange={setCostsOpen}>
+        <SheetContent className="w-full overflow-y-auto bg-concrete sm:max-w-sm">{costsOpen && <CostsDrawer />}</SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -192,65 +210,64 @@ function DecisionCard({ item, onDone }: { item: QueueItem; onDone: () => void })
           </Field>
         )}
       </dl>
-      <label className="mt-3 block">
-        <span className="text-sm text-ink-soft">Note for the technician (optional)</span>
-        <input
+      <div className="mt-3 space-y-1">
+        <Label htmlFor={`note-${item.part_request_id}`} className="font-normal text-ink-soft">
+          Note for the technician (optional)
+        </Label>
+        <Input
+          id={`note-${item.part_request_id}`}
           value={note}
           onChange={(e) => {
             setNote(e.target.value);
             keys.current = { APPROVE: newId(), REJECT: newId() }; // new payload, new key
           }}
-          className="mt-1 w-full rounded border border-tag-edge bg-white/70 px-3 py-2"
+          className="h-11 rounded border-tag-edge bg-white/70 text-base md:text-base"
         />
-      </label>
+      </div>
       {error && (
-        <p className="mt-2 text-sm font-bold text-stop" role="alert">
-          {error}
-        </p>
+        <Alert variant="destructive" role="alert" className="mt-2 py-2">
+          <CircleAlert aria-hidden />
+          <AlertDescription className="font-bold">{error}</AlertDescription>
+        </Alert>
       )}
       <div className="mt-3 flex gap-2">
-        <button
+        <Button
           onClick={() => decide("APPROVE")}
           disabled={busy || short}
-          className="h-12 flex-1 rounded-lg bg-act font-sign text-xl font-bold text-white hover:bg-act-deep disabled:opacity-50"
+          className="h-12 flex-1 rounded-lg font-sign text-xl font-bold hover:bg-act-deep [&_svg:not([class*='size-'])]:size-5"
         >
+          <Check aria-hidden />
           Approve and reserve
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
           onClick={() => decide("REJECT")}
           disabled={busy}
-          className="h-12 rounded-lg border-2 border-stop px-4 font-sign text-xl font-bold text-stop disabled:opacity-50"
+          className="h-12 rounded-lg border-2 border-stop bg-transparent px-4 font-sign text-xl font-bold text-stop hover:bg-stop/10 hover:text-stop [&_svg:not([class*='size-'])]:size-5"
         >
+          <Ban aria-hidden />
           Reject
-        </button>
+        </Button>
       </div>
     </Tag>
   );
 }
 
-function CostsDrawer({ onClose }: { onClose: () => void }) {
+function CostsDrawer() {
   const econ = usePoll(() => api<Economics>("supervisor", "/api/metrics/economics"), 5000);
   const e = econ.data;
   const usd = (n: number, d = 4) => `$${n.toFixed(d)}`;
   return (
-    <div className="fixed inset-0 z-20 flex justify-end bg-ink/40" onClick={onClose}>
-      <aside
-        role="dialog"
-        aria-label="AI usage and cost"
-        className="h-full w-full max-w-sm overflow-y-auto bg-concrete p-6 shadow-xl"
-        onClick={(ev) => ev.stopPropagation()}
-        onKeyDown={(ev) => ev.key === "Escape" && onClose()}
-      >
-        <div className="flex items-center justify-between">
-          <h3 className="font-sign text-2xl font-bold">AI usage and cost</h3>
-          <button autoFocus onClick={onClose} className="rounded px-2 py-1 font-bold text-act">
-            Close
-          </button>
-        </div>
+    <>
+      <SheetHeader className="p-6 pb-0">
+        <SheetTitle className="font-sign text-2xl font-bold">AI usage and cost</SheetTitle>
+        <SheetDescription className="text-ink-soft">Updates every few seconds.</SheetDescription>
+      </SheetHeader>
+      <div className="px-6 pb-6">
         {!e ? (
-          <p className="mt-6 text-ink-soft">Loading…</p>
+          <p className="mt-2 text-ink-soft">Loading…</p>
         ) : (
-          <dl className="mt-6 space-y-4">
+          <dl className="mt-2 space-y-4">
             <Stat label="Cost per conversation" value={usd(e.avg_cost_per_session_usd)} />
             <Stat label="Total cost so far" value={usd(e.total_cost_usd)} />
             <Stat label="Conversations" value={String(e.sessions)} />
@@ -268,8 +285,8 @@ function CostsDrawer({ onClose }: { onClose: () => void }) {
             </div>
           </dl>
         )}
-      </aside>
-    </div>
+      </div>
+    </>
   );
 }
 

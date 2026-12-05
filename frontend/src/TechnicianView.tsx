@@ -1,4 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  Camera,
+  CircleAlert,
+  CircleCheck,
+  Hand,
+  Headphones,
+  Keyboard,
+  LoaderCircle,
+  Mic,
+  Plus,
+  SendHorizontal,
+  Square,
+  TriangleAlert,
+  X,
+} from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { api, ApiError, newId } from "./lib/api";
 import { Recorder } from "./lib/audio";
 import { compressPhoto } from "./lib/photo";
@@ -216,9 +234,10 @@ export default function TechnicianView() {
         <span>
           Visit <span className="font-sign text-base font-semibold text-ink">{visitId.slice(0, 8)}</span>
         </span>
-        <button onClick={newVisit} className="rounded px-2 py-1 font-bold text-act hover:bg-concrete-deep">
+        <Button variant="ghost" size="sm" onClick={newVisit} className="font-bold text-act">
+          <Plus aria-hidden />
           Start new visit
-        </button>
+        </Button>
       </div>
       <ConnectionBar />
 
@@ -233,9 +252,12 @@ export default function TechnicianView() {
             </p>
           </div>
           {savedNote && (
-            <p className="rounded bg-go px-3 py-2 font-bold text-white" role="status">
-              Saved on this phone. It will be sent when you're back online.
-            </p>
+            <Alert role="status" className="border-go bg-go text-white">
+              <CircleCheck aria-hidden />
+              <AlertDescription className="font-bold text-white">
+                Saved on this phone. It will be sent when you're back online.
+              </AlertDescription>
+            </Alert>
           )}
           <QuickForm
             key={formKey}
@@ -280,7 +302,11 @@ export default function TechnicianView() {
               {l.steps.length > 0 && (
                 <ul className="flex flex-wrap gap-1.5">
                   {l.steps.map((s, i) => (
-                    <li key={i} className="rounded-full border border-ink-soft/40 px-2 py-0.5 text-xs text-ink-soft">
+                    <li
+                      key={i}
+                      className="inline-flex items-center gap-1 rounded-full border border-ink-soft/40 px-2 py-0.5 text-xs text-ink-soft"
+                    >
+                      <CircleCheck aria-hidden className="size-3" />
                       {s}
                     </li>
                   ))}
@@ -295,7 +321,12 @@ export default function TechnicianView() {
           ),
         )}
 
-        {busy === "thinking" && <p className="text-ink-soft">Checking…</p>}
+        {busy === "thinking" && (
+          <p className="flex items-center gap-2 text-ink-soft">
+            <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
+            Checking…
+          </p>
+        )}
 
         {state?.proposal && !submitted && (
           <section className="space-y-3 pt-2">
@@ -323,17 +354,21 @@ export default function TechnicianView() {
               </dl>
             </Tag>
             {state.verification?.voice_visual_match === "MISMATCH" && (
-              <p className="rounded bg-stop px-3 py-2 font-bold text-white" role="alert">
-                The photo doesn't match what you described, so a supervisor will review this request.
-              </p>
+              <Alert role="alert" className="border-stop bg-stop text-white">
+                <TriangleAlert aria-hidden />
+                <AlertDescription className="font-bold text-white">
+                  The photo doesn't match what you described, so a supervisor will review this request.
+                </AlertDescription>
+              </Alert>
             )}
-            <button
+            <Button
               onClick={() => send({ confirm: true })}
               disabled={!!busy}
-              className="h-16 w-full rounded-lg bg-act font-sign text-2xl font-bold text-white hover:bg-act-deep disabled:opacity-50"
+              className="h-16 w-full rounded-lg font-sign text-2xl font-bold hover:bg-act-deep [&_svg:not([class*='size-'])]:size-6"
             >
+              <CircleCheck aria-hidden />
               Confirm and submit
-            </button>
+            </Button>
             <p className="text-center text-sm text-ink-soft">Something wrong? Hold to talk and say what to change.</p>
           </section>
         )}
@@ -376,17 +411,19 @@ export default function TechnicianView() {
       <div className="fixed inset-x-0 bottom-0 border-t border-concrete-deep bg-concrete/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto max-w-xl space-y-2 px-4 py-3">
           {error && (
-            <p className="rounded bg-stop/10 px-3 py-2 text-sm font-bold text-stop" role="alert">
-              {error}
-            </p>
+            <Alert variant="destructive" role="alert" className="py-2">
+              <CircleAlert aria-hidden />
+              <AlertDescription className="font-bold">{error}</AlertDescription>
+            </Alert>
           )}
           {photo && (
             <div className="flex items-center gap-3 text-sm">
               <img src={photo.url} alt="" className="h-10 w-10 rounded object-cover" />
               <span className="flex-1">Photo ready. It goes with your next message.</span>
-              <button onClick={() => setPhoto(null)} className="font-bold text-act">
+              <Button variant="ghost" size="sm" onClick={() => setPhoto(null)} className="font-bold text-act">
+                <X aria-hidden />
                 Remove
-              </button>
+              </Button>
             </div>
           )}
           {typing && (
@@ -399,35 +436,48 @@ export default function TechnicianView() {
                 setDraft("");
               }}
             >
-              <input
+              <Input
                 autoFocus
+                aria-label="Type your report"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Type your report"
-                className="min-w-0 flex-1 rounded-lg border border-concrete-deep bg-white px-3 py-3"
+                className="h-12 min-w-0 flex-1 rounded-lg bg-white text-base md:text-base"
               />
-              <button disabled={!!busy || !draft.trim()} className="rounded-lg bg-ink px-4 font-bold text-white disabled:opacity-40">
+              <Button
+                type="submit"
+                variant="secondary"
+                disabled={!!busy || !draft.trim()}
+                className="h-12 rounded-lg px-4 font-bold"
+              >
+                <SendHorizontal aria-hidden />
                 Send
-              </button>
+              </Button>
             </form>
           )}
           <div className="flex justify-center" role="group" aria-label="Voice mode">
             <div className="flex rounded-lg border-2 border-ink p-0.5 text-sm font-bold">
-              <button
+              <Button
+                size="sm"
+                variant={!live ? "secondary" : "ghost"}
                 onClick={() => voice.stop()}
                 aria-pressed={!live}
-                className={`rounded-md px-3 py-1 ${!live ? "bg-ink text-white" : ""}`}
+                className="h-8 rounded-md px-3 font-bold"
               >
+                <Hand aria-hidden />
                 Hold to talk
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
+                variant={live ? "secondary" : "ghost"}
                 onClick={() => !live && voice.start(sessionId, visitId)}
                 disabled={!!submitted || busy === "thinking" || recording}
                 aria-pressed={live}
-                className={`rounded-md px-3 py-1 disabled:opacity-40 ${live ? "bg-ink text-white" : ""}`}
+                className="h-8 rounded-md px-3 font-bold"
               >
+                <Headphones aria-hidden />
                 Hands-free
-              </button>
+              </Button>
             </div>
           </div>
           <div className="flex items-stretch gap-2">
@@ -443,24 +493,35 @@ export default function TechnicianView() {
                 e.target.value = "";
               }}
             />
-            <button
+            <Button
+              variant="outline"
               onClick={() => fileInput.current?.click()}
               disabled={!!busy || !!submitted}
-              className="w-20 rounded-lg border-2 border-ink font-bold disabled:opacity-40"
+              className="h-16 w-20 flex-col gap-0.5 rounded-lg border-2 border-ink bg-transparent font-bold"
             >
-              {busy === "photo" ? "…" : "Photo"}
-            </button>
+              {busy === "photo" ? (
+                <LoaderCircle aria-hidden className="size-5 animate-spin motion-reduce:animate-none" />
+              ) : (
+                <Camera aria-hidden className="size-5" />
+              )}
+              Photo
+            </Button>
             {live ? (
-              <button
+              <Button
                 onClick={() => voice.stop()}
-                className={`h-16 flex-1 rounded-lg font-sign text-2xl font-bold text-white ${
-                  voice.status === "on" ? "recording bg-stop" : "bg-ink-soft"
+                className={`h-16 flex-1 rounded-lg font-sign text-2xl font-bold text-white [&_svg:not([class*='size-'])]:size-6 ${
+                  voice.status === "on" ? "recording bg-stop hover:bg-stop/90" : "bg-ink-soft hover:bg-ink-soft/90"
                 }`}
               >
+                {voice.status === "on" ? (
+                  <Square aria-hidden />
+                ) : (
+                  <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />
+                )}
                 {voice.status === "on" ? "Listening. Tap to stop" : "Connecting…"}
-              </button>
+              </Button>
             ) : (
-            <button
+            <Button
               onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture(e.pointerId);
                 startTalk();
@@ -478,20 +539,23 @@ export default function TechnicianView() {
               }}
               onContextMenu={(e) => e.preventDefault()}
               disabled={(!!busy && !recording) || !!submitted}
-              className={`h-16 flex-1 touch-none select-none rounded-lg font-sign text-2xl font-bold text-white disabled:opacity-40 ${
-                recording ? "recording bg-stop" : "bg-act hover:bg-act-deep"
+              className={`h-16 flex-1 touch-none select-none rounded-lg font-sign text-2xl font-bold text-white disabled:opacity-40 [&_svg:not([class*='size-'])]:size-6 ${
+                recording ? "recording bg-stop hover:bg-stop" : "hover:bg-act-deep"
               }`}
             >
+              <Mic aria-hidden />
               {recording ? "Listening. Release to send" : busy === "thinking" ? "Checking…" : "Hold to talk"}
-            </button>
+            </Button>
             )}
-            <button
+            <Button
+              variant={typing ? "secondary" : "outline"}
               onClick={() => setTyping((t) => !t)}
               aria-pressed={typing}
-              className={`w-20 rounded-lg border-2 border-ink font-bold ${typing ? "bg-ink text-white" : ""}`}
+              className={`h-16 w-20 flex-col gap-0.5 rounded-lg border-2 border-ink font-bold ${typing ? "" : "bg-transparent"}`}
             >
+              <Keyboard aria-hidden className="size-5" />
               Type
-            </button>
+            </Button>
           </div>
         </div>
       </div>

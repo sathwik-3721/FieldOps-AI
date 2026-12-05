@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { Camera, CloudOff, LoaderCircle, RotateCw, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ApiError } from "../lib/api";
 import type { PartStatus } from "../lib/types";
 import type { QueuedVisit } from "../offline/db";
@@ -50,7 +53,8 @@ function QueuedTag({ v, sending }: { v: QueuedVisit; sending: boolean }) {
   }
 
   return (
-    <li className="rounded-lg border border-concrete-deep bg-white/60 px-4 py-3">
+    <li>
+      <Card className="gap-0 rounded-lg border-concrete-deep bg-white/60 px-4 py-3 shadow-none">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-sign text-lg font-bold leading-tight">{v.fields.asset_name}</p>
@@ -61,7 +65,11 @@ function QueuedTag({ v, sending }: { v: QueuedVisit; sending: boolean }) {
                 , <span className="tabular">{v.fields.part.quantity}</span> × {v.fields.part.name}
               </>
             )}
-            {v.photo && ", with photo"}
+            {v.photo && (
+              <>
+                , <Camera aria-label="with photo" className="inline size-4 align-[-2px]" />
+              </>
+            )}
           </p>
           <p className="mt-1 truncate">{v.fields.fault_summary}</p>
         </div>
@@ -74,7 +82,12 @@ function QueuedTag({ v, sending }: { v: QueuedVisit; sending: boolean }) {
         ) : v.status === "failed" ? (
           <span className="stamp shrink-0 text-stop">Not accepted</span>
         ) : (
-          <span className="stamp shrink-0 text-ink-soft" style={{ borderStyle: "dashed" }}>
+          <span className="stamp inline-flex shrink-0 items-center gap-1 text-ink-soft" style={{ borderStyle: "dashed" }}>
+            {sending ? (
+              <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
+            ) : (
+              <CloudOff aria-hidden className="size-4" />
+            )}
             {sending ? "Sending" : "Waiting"}
           </span>
         )}
@@ -89,9 +102,16 @@ function QueuedTag({ v, sending }: { v: QueuedVisit; sending: boolean }) {
             )}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
-            <button onClick={again} disabled={busy || !online} className="font-bold text-act disabled:opacity-40">
+            <Button
+              variant="link"
+              size="sm"
+              onClick={again}
+              disabled={busy || !online}
+              className="h-auto p-0 font-bold text-act"
+            >
+              <RotateCw aria-hidden className={busy ? "animate-spin motion-reduce:animate-none" : ""} />
               {busy ? "Sending again…" : "Send again"}
-            </button>
+            </Button>
             {v.resend && (
               <span role="status">
                 {v.resend.outcome === "replayed"
@@ -107,15 +127,22 @@ function QueuedTag({ v, sending }: { v: QueuedVisit; sending: boolean }) {
       {v.status === "failed" && (
         <div className="mt-2 border-t border-concrete-deep pt-2 text-sm">
           <p className="text-stop">{v.last_error}</p>
-          <button onClick={() => discard(v.visit_id)} className="mt-1 font-bold text-act">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => discard(v.visit_id)}
+            className="-ml-2 mt-1 font-bold text-act"
+          >
+            <Trash2 aria-hidden />
             Remove from phone
-          </button>
+          </Button>
         </div>
       )}
 
       {v.status === "queued" && v.last_error && v.attempts > 0 && (
         <p className="mt-2 text-sm text-ink-soft">Last try didn't go through. Trying again automatically.</p>
       )}
+      </Card>
     </li>
   );
 }
