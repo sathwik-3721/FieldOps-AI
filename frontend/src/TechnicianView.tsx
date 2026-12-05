@@ -6,6 +6,10 @@ import type { AgentState, AgentTurn, PartStatus, ToolEvent, VisitStatus } from "
 import { usePoll } from "./lib/usePoll";
 import { useLiveVoice } from "./lib/useLiveVoice";
 import { Field, StatusStamp, Tag, Verdict } from "./components/Tag";
+import { ConnectionBar } from "./components/ConnectionBar";
+import { OfflineQueue } from "./components/OfflineQueue";
+import { QuickForm } from "./components/QuickForm";
+import { useNet } from "./offline/net";
 
 type Line =
   | { id: string; who: "tech"; text?: string; seconds?: number; photoUrl?: string }
@@ -76,7 +80,21 @@ export default function TechnicianView() {
     onError: setError,
   });
   const live = voice.status !== "off";
+  const { online } = useNet();
+  const [formKey, setFormKey] = useState(0);
+  const [savedNote, setSavedNote] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  // No signal means no Gemini: drop the voice session; the quick form takes over until we're back.
+  useEffect(() => {
+    if (!online) {
+      voice.stop();
+      setRecording(false);
+      recorder.current.cancel();
+    } else {
+      setSavedNote(false);
+    }
+  }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
   const bottom = useRef<HTMLDivElement>(null);
 
   const submitted = state?.visit_result ?? null;
@@ -202,7 +220,35 @@ export default function TechnicianView() {
           Start new visit
         </button>
       </div>
+      <ConnectionBar />
 
+      {!online ? (
+        <main className="flex-1 space-y-5 px-4 pb-10 pt-3">
+          <div className="space-y-2">
+            <h2 className="font-sign text-3xl font-bold leading-tight">No signal. Fill in the tag instead.</h2>
+            <p className="max-w-prose text-ink-soft">
+              Voice needs a connection. Pick the machine and part from the lists and add a photo if you can. Each
+              visit is kept on this phone and sent automatically when you're back online, where the photo is checked
+              and the supervisor rules still apply.
+            </p>
+          </div>
+          {savedNote && (
+            <p className="rounded bg-go px-3 py-2 font-bold text-white" role="status">
+              Saved on this phone. It will be sent when you're back online.
+            </p>
+          )}
+          <QuickForm
+            key={formKey}
+            onSaved={() => {
+              setFormKey((k) => k + 1);
+              setSavedNote(true);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+          <OfflineQueue />
+        </main>
+      ) : (
+      <>
       <main className="flex-1 space-y-4 px-4 pb-44" aria-live="polite">
         {lines.length === 0 && (
           <div className="mt-8 space-y-3">
@@ -217,6 +263,7 @@ export default function TechnicianView() {
             </p>
           </div>
         )}
+        {lines.length === 0 && <OfflineQueue />}
 
         {lines.map((l) =>
           l.who === "tech" ? (
@@ -448,6 +495,8 @@ export default function TechnicianView() {
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }
