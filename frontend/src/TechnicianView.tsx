@@ -28,6 +28,7 @@ import { ConnectionBar } from "./components/ConnectionBar";
 import { OfflineQueue } from "./components/OfflineQueue";
 import { QuickForm } from "./components/QuickForm";
 import { useNet } from "./offline/net";
+import { useRefData } from "./offline/refdata";
 
 type Line =
   | { id: string; who: "tech"; text?: string; seconds?: number; photoUrl?: string }
@@ -65,6 +66,9 @@ export default function TechnicianView() {
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Keep the offline form's sites/machines/parts cached while online, so it works the first time the
+  // signal drops (the form itself only mounts once we're already offline).
+  useRefData();
 
   const recorder = useRef(new Recorder());
   const pendingSteps = useRef<string[]>([]);

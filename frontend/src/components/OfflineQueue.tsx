@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Camera, CloudOff, LoaderCircle, RotateCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ApiError } from "../lib/api";
-import type { PartStatus } from "../lib/types";
+import { api, ApiError } from "../lib/api";
+import type { PartStatus, VisitStatus } from "../lib/types";
+import { usePoll } from "../lib/usePoll";
 import type { QueuedVisit } from "../offline/db";
 import { useNet } from "../offline/net";
-import { discard, resend, useQueue } from "../offline/syncWorker";
+import { discard, resend, updatePartStatus, useQueue } from "../offline/syncWorker";
 import { StatusStamp } from "./Tag";
 
 /** Visits recorded offline: waiting, sent (with the server's ids), or refused by the server. */
@@ -38,7 +39,19 @@ function QueuedTag({ v, sending }: { v: QueuedVisit; sending: boolean }) {
   const { online } = useNet();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const status = v.result?.part_request?.status as PartStatus | undefined;
+  const sentStatus = v.result?.part_request?.status as PartStatus | undefined;
+  // The stored result is a snapshot from sync time. While the supervisor still has to decide, ask the
+  // server for the live status (same endpoint the technician view polls) until it is final.
+  const live = usePoll<VisitStatus>(
+    v.status === "synced" && online && sentStatus === "PENDING_APPROVAL"
+      ? () => api<VisitStatus>("technician", `/api/visits/${v.visit_id}`)
+      : null,
+    5000,
+  );
+  const status = (live.data?.part_requests?.[0]?.status ?? sentStatus) as PartStatus | undefined;
+  useEffect(() => {
+    if (status && status !== sentStatus) void updatePartStatus(v.visit_id, status);
+  }, [status, sentStatus, v.visit_id]);
 
   async function again() {
     setBusy(true);
